@@ -1,9 +1,17 @@
-name: Build Android APK
+
+
+
+
+name: Build World Hockey Nations APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 jobs:
   export:
@@ -24,7 +32,7 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Install Android SDK components
+      - name: Install Android components
         run: |
           yes | sdkmanager --licenses
           sdkmanager --sdk_root="$ANDROID_HOME" --install \
@@ -42,24 +50,10 @@ jobs:
           use-dotnet: false
           include-templates: true
 
-      - name: Configure Godot Android paths
+      - name: Create Android debug key
         run: |
-          mkdir -p "$HOME/.config/godot"
-          cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<EOF2
-          [gd_resource type="EditorSettings" format=3]
-
-          [resource]
-          export/android/android_sdk_path = "$ANDROID_HOME"
-          export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/debug_keystore = "$HOME/.android/debug.keystore"
-          export/android/debug_keystore_user = "androiddebugkey"
-          export/android/debug_keystore_pass = "android"
-          EOF2
-
-      - name: Configure Android signing
-        run: |
-          mkdir -p "$HOME/.android"
-          keytool -genkeypair -v \
+          mkdir -p "$HOME/.android" "$HOME/.config/godot"
+          keytool -genkeypair -noprompt \
             -keystore "$HOME/.android/debug.keystore" \
             -storepass android \
             -alias androiddebugkey \
@@ -69,15 +63,46 @@ jobs:
             -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
 
-      - name: Import Godot project
+      - name: Configure Godot
+        run: |
+          cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+
+      - name: Verify Android setup
+        run: |
+          set -eux
+          java -version
+          test -f "$ANDROID_HOME/platform-tools/adb"
+          test -d "$ANDROID_HOME/platforms/android-34"
+          test -d "$ANDROID_HOME/build-tools/34.0.0"
+          test -d "$ANDROID_HOME/ndk/23.2.8568313"
+          test -d "$ANDROID_HOME/cmake/3.10.2.4988404"
+          test -f "$HOME/.android/debug.keystore"
+          ls -lah "$HOME/.local/share/godot/export_templates/4.3.stable/"
+
+      - name: Import project
         run: |
           godot --version
-          godot --headless --editor --path . --quit
+          godot --headless --editor --path . --quit --verbose
 
-      - name: Export Android APK
+      - name: Export APK
         run: |
+          set -eux
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/WorldHockeyNations.apk
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
+          godot --headless --verbose --path . \
+            --export-debug "Android" build/WorldHockeyNations.apk
+          test -s build/WorldHockeyNations.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -85,3 +110,4 @@ jobs:
           name: WorldHockeyNations-Android
           path: build/WorldHockeyNations.apk
           if-no-files-found: error
+
