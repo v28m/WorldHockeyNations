@@ -4,18 +4,20 @@ config_version=5
 config/name="World Hockey Nations"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
-config/description="Offline 2D cartoon air hockey with national teams and tournaments."
+config/description="Portrait offline air hockey with national flags, tournament badges, coins and music."
 
 [display]
-window/size/viewport_width=1280
-window/size/viewport_height=720
-window/size/window_width_override=1280
-window/size/window_height_override=720
+window/size/viewport_width=720
+window/size/viewport_height=1280
+window/size/window_width_override=720
+window/size/window_height_override=1280
+window/handheld/orientation=1
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/default_filters/use_nearest_mipmap_filter=false
-environment/defaults/default_clear_color=Color(0.035, 0.07, 0.11, 1)
+environment/defaults/default_clear_color=Color(0.025, 0.055, 0.09, 1)
 textures/vram_compression/import_etc2_astc=true
