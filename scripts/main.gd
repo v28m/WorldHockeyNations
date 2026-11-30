@@ -98,7 +98,7 @@ func _draw_selection() -> void:
     _button(Rect2(40, 40, 150, 52), "رجوع", "menu", Color("#33495c"))
 
 func _draw_team_card(index: int, rect: Rect2, is_player: bool) -> void:
-    var color := TEAM_COLORS[index % TEAM_COLORS.size()]
+    var color: Color = TEAM_COLORS[index % TEAM_COLORS.size()]
     draw_rect(rect, Color("#112f45"), true, 14.0)
     draw_circle(rect.position + Vector2(85, 75), 48, color)
     draw_circle(rect.position + Vector2(85, 75), 39, Color("#f5f5f5"))
@@ -155,7 +155,7 @@ func _draw_shop() -> void:
 func _button(rect: Rect2, label: String, action: String, color: Color) -> void:
     ui_buttons.append({"rect": rect, "action": action})
     draw_rect(rect, color, true, 13.0)
-    draw_rect(rect, color.lightened(0.18), false, 2.0, true, 13.0)
+    draw_rect(rect, color.lightened(0.18), false, 2.0, true)
     _text(label, rect.position + Vector2(0, rect.size.y * 0.64), 22, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x)
 
 func _text(value: String, pos: Vector2, size: int, color: Color, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT, width: float = 600) -> void:
@@ -288,7 +288,7 @@ func _update_game(delta: float) -> void:
     if time_left <= 0:
         _finish_game()
         return
-    var cpu_speed := [260.0, 360.0, 470.0][difficulty]
+    var cpu_speed: float = [260.0, 360.0, 470.0][difficulty]
     var target := Vector2(1010, clamp(puck.y, 125.0, 595.0))
     if puck.x > 640:
         target.x = min(1080.0, puck.x + 120.0)
